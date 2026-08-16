@@ -1,0 +1,44 @@
+# Patch for dsh-plugin-rag: one host row.
+#
+# A self-contained semantic memory (RAG) over all your DSH chat sessions.
+#
+# It listens to the session store's published events (session/created,
+# session/event, session/flush) — it never patches the agent loop — and:
+#   - indexes user/assistant messages (and optionally tool results) as they
+#     land, un-indexing entries shadowed by compaction/pruning replacements;
+#   - embeds them with any OpenAI-compatible /embeddings endpoint;
+#   - stores vectors in one local JSON file (see dataDir);
+#   - registers a `rag_search` tool for the model.
+#
+# The Settings → Plugins card exposes endpoint / API key / model selection
+# (choose an existing preset or a custom endpoint). Changing the model or
+# endpoint triggers a full index rebuild, because embeddings are not
+# comparable across models.
+
+- insert:
+    - id: rag
+      name: dsh-plugin-rag
+      config:
+        # Whether indexing and the rag_search tool are active.
+        enabled: true
+        # Embedding preset. One of:
+        #   soclaas-bge-m3 | openai-3-small | openai-3-large | ollama-nomic | custom
+        provider: soclaas-bge-m3
+        # Model name sent to the endpoint (overrides the preset's model).
+        model: bge-m3
+        # OpenAI-compatible embeddings endpoint base URL.
+        endpoint: https://soclaas-api.comp.nus.edu.sg/v1
+        # API key for the endpoint. Leave empty to read the apiKeyEnv variable.
+        apiKey: ""
+        # Environment variable to read the API key from when apiKey is empty.
+        apiKeyEnv: SOCLAAS_API_KEY
+        # Default number of results returned by rag_search.
+        topK: 5
+        # Directory for the local index file. Empty means ~/.dsh/rag.
+        dataDir: ""
+        # Index tool results in addition to user and assistant messages.
+        includeToolResults: true
+        # Index model reasoning blocks (off by default: noise + privacy).
+        includeReasoning: false
+        # Maximum characters per indexed chunk.
+        maxChunkChars: 4000
