@@ -10,8 +10,9 @@
 #   - stores vectors in one local JSON file (see dataDir);
 #   - registers a `rag_search` tool for the model.
 #
-# The Settings → Plugins card exposes endpoint / API key / model selection
-# (choose an existing preset or a custom endpoint). Changing the model or
+# The Settings → Plugins card exposes endpoint / model selection (choose an
+# existing preset or a custom endpoint) and reports, read-only, which
+# credential reference is in use and whether it resolves. Changing the model or
 # endpoint triggers a full index rebuild, because embeddings are not
 # comparable across models.
 
@@ -28,10 +29,13 @@
         model: bge-m3
         # OpenAI-compatible embeddings endpoint base URL.
         endpoint: https://soclaas-api.comp.nus.edu.sg/v1
-        # API key for the endpoint. Leave empty to read the apiKeyEnv variable.
-        apiKey: ""
-        # Environment variable to read the API key from when apiKey is empty.
-        apiKeyEnv: SOCLAAS_API_KEY
+        # No API key setting: the key is never plugin config. Each provider
+        # preset pins the credential reference it reads (soclaas-bge-m3 ->
+        # SOCLAAS_API_KEY, the OpenAI presets -> OPENAI_API_KEY, custom ->
+        # RAG_API_KEY), resolved through the harness credential store — the
+        # process environment, ~/.dsh/.credentials.yaml (where the Models page
+        # writes keys), then a .env fallback.
+        #
         # Default number of results returned by rag_search.
         topK: 5
         # Directory for the local index file. Empty means ~/.dsh/rag.

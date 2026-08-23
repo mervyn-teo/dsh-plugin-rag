@@ -82,8 +82,6 @@ insert row.
            provider: soclaas-bge-m3
            model: bge-m3
            endpoint: https://soclaas-api.comp.nus.edu.sg/v1
-           apiKey: ""
-           apiKeyEnv: SOCLAAS_API_KEY
            topK: 5
            dataDir: ""
            includeToolResults: true
@@ -105,8 +103,8 @@ you need to point the indexer at any embeddings provider:
 | **Embedding model** | Pick an **existing preset** — `BGE-M3 (SoCLaaS)`, OpenAI `text-embedding-3-small/large`, or `Ollama nomic-embed-text` — or **Custom…** to supply your own. |
 | **Endpoint URL** | Base URL of any OpenAI-compatible embeddings endpoint. |
 | **Model name** | The model string sent to the endpoint. |
-| **API key** | Paste a key directly, or leave empty to read it from an environment variable. |
-| **Key env var** | The environment variable read when the API key field is empty. |
+| **API key** | Paste a key directly. Saving it persists it to the **harness settings** (`settings.yaml`) and mirrors it into the **`.env` file** under **Key env var**, so it survives a restart. Leave empty to read from settings, then `.env`, then the process environment. |
+| **Key env var** | The environment variable name the key is read from / written to in the `.env` file when the API key field is empty. |
 | **Results** | Default number of hits returned by `rag_search`. |
 | **Index tool results** | Also index tool output (on by default). |
 | **Index reasoning** | Also index model reasoning blocks (off: noise + privacy). |
@@ -175,8 +173,6 @@ to purge the stored vectors.
 | `provider` | `soclaas-bge-m3` | `soclaas-bge-m3` · `openai-3-small` · `openai-3-large` · `ollama-nomic` · `custom` |
 | `model` | `bge-m3` | Model string sent to the endpoint (overrides the preset's model). |
 | `endpoint` | `https://soclaas-api.comp.nus.edu.sg/v1` | OpenAI-compatible embeddings base URL. |
-| `apiKey` | `""` | API key; empty reads `apiKeyEnv`. |
-| `apiKeyEnv` | `SOCLAAS_API_KEY` | Environment variable for the key. |
 | `topK` | `5` | Default result count (1–50). |
 | `dataDir` | `""` | Index directory; empty means `~/.dsh/rag`. |
 | `includeToolResults` | `true` | Index tool results. |
@@ -187,8 +183,14 @@ to purge the stored vectors.
 
 Everything stays on your machine by default: the index is a local file, and the
 only outbound traffic is the embedding request to the endpoint you configure.
-API keys are never written into the index; they are read from the environment
-or kept in the plugin's runtime config.
+API keys are never written into the index, and the key is not plugin
+configuration — there is no setting for it and the card offers nowhere to type
+one. Each provider preset pins a credential reference (`soclaas-bge-m3` →
+`SOCLAAS_API_KEY`, the OpenAI presets → `OPENAI_API_KEY`, `custom` →
+`RAG_API_KEY`), which is resolved through the harness credential store: the
+process environment, then `~/.dsh/.credentials.yaml` (the same file the Models
+page writes), then a `.env` fallback. The Settings card reports only whether
+that reference currently resolves.
 
 ## License
 

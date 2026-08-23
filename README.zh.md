@@ -61,8 +61,6 @@ DSH 插件就是一个普通的 npm/Cordis 包，安装方式与
            provider: soclaas-bge-m3
            model: bge-m3
            endpoint: https://soclaas-api.comp.nus.edu.sg/v1
-           apiKey: ""
-           apiKeyEnv: SOCLAAS_API_KEY
            topK: 5
            dataDir: ""
            includeToolResults: true
@@ -82,8 +80,8 @@ DSH 插件就是一个普通的 npm/Cordis 包，安装方式与
 | **嵌入模型** | 选择**已有预设** —— `BGE-M3 (SoCLaaS)`、OpenAI `text-embedding-3-small/large`、`Ollama nomic-embed-text` —— 或 **自定义…** 自填。 |
 | **端点 URL** | 任意 OpenAI 兼容嵌入端点的基础地址。 |
 | **模型名称** | 发送给端点的模型字符串。 |
-| **API 密钥** | 直接粘贴密钥，或留空从环境变量读取。 |
-| **密钥环境变量** | API 密钥为空时读取的环境变量。 |
+| **API 密钥** | 直接粘贴密钥。保存时会持久化到 **harness 设置**（`settings.yaml`）并镜像到 **`.env` 文件**（按 **密钥环境变量** 名），因此重启后仍保留。留空则依次从设置、`.env`、进程环境读取。 |
+| **密钥环境变量** | API 密钥为空时，在 `.env` 文件中读取 / 写入该环境变量名。 |
 | **返回结果数** | `rag_search` 默认返回的命中数。 |
 | **索引工具结果** | 是否也索引工具输出（默认开启）。 |
 | **索引推理内容** | 是否也索引模型推理块（默认关闭：噪音 + 隐私）。 |
@@ -137,8 +135,6 @@ Cordis 会自动销毁插件作用域（监听器、`rag_search` 工具、配置
 | `provider` | `soclaas-bge-m3` | `soclaas-bge-m3` · `openai-3-small` · `openai-3-large` · `ollama-nomic` · `custom` |
 | `model` | `bge-m3` | 发送给端点的模型字符串（覆盖预设）。 |
 | `endpoint` | `https://soclaas-api.comp.nus.edu.sg/v1` | OpenAI 兼容嵌入端点基础地址。 |
-| `apiKey` | `""` | API 密钥；为空时读取 `apiKeyEnv`。 |
-| `apiKeyEnv` | `SOCLAAS_API_KEY` | 密钥对应的环境变量。 |
 | `topK` | `5` | 默认返回结果数（1–50）。 |
 | `dataDir` | `""` | 索引目录；空表示 `~/.dsh/rag`。 |
 | `includeToolResults` | `true` | 是否索引工具结果。 |
@@ -147,7 +143,7 @@ Cordis 会自动销毁插件作用域（监听器、`rag_search` 工具、配置
 
 ## 隐私
 
-默认一切都在本机：索引是本地文件，唯一的外发流量是发往你配置端点的嵌入请求。API 密钥绝不会写入索引；它从环境变量读取，或保存在插件的运行时配置中。
+默认一切都在本机：索引是本地文件，唯一的外发流量是发往你配置端点的嵌入请求。API 密钥绝不会写入索引，也不属于插件配置：没有相应的设置项，卡片上也无处输入。每个预设各自固定一个凭据引用（`soclaas-bge-m3` → `SOCLAAS_API_KEY`，OpenAI 预设 → `OPENAI_API_KEY`，`custom` → `RAG_API_KEY`），由 DSH 凭据存储解析：先读进程环境变量，再读 `~/.dsh/.credentials.yaml`（模型页写入的同一文件），最后回退到 `.env`。设置卡片只显示该引用当前是否已配置。
 
 ## 许可
 
