@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-rag",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DeepSeek Harness (DSH) plugin: a self-contained semantic memory (RAG) over all your chat sessions. Indexes messages live via session/event, stores embeddings in one local JSON file, and exposes a rag_search tool.",
   "keywords": [
     "dsh-plugin",
